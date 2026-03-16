@@ -1,0 +1,16 @@
+package in.co.sagarfood.warehousemanagement;
+
+public class APIHelper {
+    // Note: Use 10.0.2.2 to access localhost from the Android Emulator
+    public static String LOGIN_URL="http://management.sagarfood.co.in/SuperApp.asmx/ValidateLogin";
+    public static String GET_VEHICLES="https://attendance.sagarfood.co.in/api/petrolApp.asmx/GetVehicles";
+    public static String ADD_NEW_VEHICLE="https://attendance.sagarfood.co.in/api/petrolApp.asmx/AddNewVehicle";
+    public static String UPDATE_VEHICLE_STATUS="https://attendance.sagarfood.co.in/api/petrolApp.asmx/ChangeVehicleStatus";
+    public static String UPDATE_VEHICLE_DETAILS="https://attendance.sagarfood.co.in/api/petrolApp.asmx/ChangeVehicleDetails";
+    public static String GET_PETROL_PUMPS="https://attendance.sagarfood.co.in/api/petrolApp.asmx/GetPetrolPumps";
+    public static String ADD_NEW_ENTRY="https://attendance.sagarfood.co.in/api/petrolApp.asmx/AddNewEntry";
+    public static String UPDATE_FUEL_ENTRY="https://attendance.sagarfood.co.in/api/petrolApp.asmx/UpdateFuelEntry";
+    public static String GETLAST20ENTRY="https://attendance.sagarfood.co.in/api/petrolApp.asmx/Last20Records";
+    public static String GETREPORT="https://attendance.sagarfood.co.in/api/petrolApp.asmx/GetReport";
+
+}
