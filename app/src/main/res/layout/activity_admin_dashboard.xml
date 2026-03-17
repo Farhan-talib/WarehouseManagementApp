@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F6FA">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Admin Dashboard"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp"/>
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="4"
+            android:useDefaultMargins="true">
+
+            <!-- Users -->
+            <Button android:text="Users"
+                android:id="@+id/btnUsers"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_columnWeight="1"/>
+
+            <!-- Products -->
+            <Button android:text="Products"
+                android:id="@+id/btnProducts"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_columnWeight="1"/>
+
+            <!-- Placement -->
+            <Button android:text="Placement Upload"
+                android:id="@+id/btnPlacement"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_columnWeight="1"
+                android:onClick="OpenUploadPlacement"/>
+
+            <!-- Location -->
+            <Button android:text="Area/Zone/Section"
+                android:id="@+id/btnLocation"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_columnWeight="1"/>
+
+            <!-- Gates -->
+            <Button android:text="Gates"
+                android:id="@+id/btnGates"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_columnWeight="1"/>
+
+            <!-- Reports -->
+            <Button android:text="Reports"
+                android:id="@+id/btnReports"
+                android:layout_width="0dp"
+                android:layout_height="100dp"
+                android:layout_columnWeight="1"/>
+
+        </GridLayout>
+
+    </LinearLayout>
+</ScrollView>

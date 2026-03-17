@@ -7,22 +7,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class SQLHelper {
-    private static final String DB_URL = "jdbc:sqlserver://68.178.161.89:1433;databaseName=sagarManagement;encrypt=false;";
-    private static final String USERNAME = "sagarManagement";
-    private static final String PASSWORD = "manageSagar@2022";
-    public static Connection getConnection() {
-        try {
-            // Load SQL Server JDBC driver
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-            // Establish and return the connection
-            return DriverManager.getConnection(DB_URL, USERNAME, PASSWORD);
-        } catch (SQLException | ClassNotFoundException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-    // Method to validate login
-    // Modified version to return user data
     public static class root{
         public UserInfo ui;
     }

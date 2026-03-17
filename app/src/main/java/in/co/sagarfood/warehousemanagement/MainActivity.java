@@ -127,19 +127,19 @@ public class MainActivity extends AppCompatActivity {
                                 editor.putInt("assignedGateId", user.getAssignedGateId());
                                 editor.apply();
 
-//                                if(user.getRole().equals("PICKER")) {
-//                                    Intent i = new Intent(MainActivity.this, PickerDashboard.class);
-//                                    finishAffinity();
-//                                    startActivity(i);
-//                                } else if(user.getRole().equals("SUPERVISOR")){
-//                                    Intent i = new Intent(MainActivity.this, SupervisorDashboard.class);
-//                                    finishAffinity();
-//                                    startActivity(i);
-//                                } else if(user.getRole().equals("ADMIN")){
-//                                    Intent i = new Intent(MainActivity.this, AdminDashboard.class);
-//                                    finishAffinity();
-//                                    startActivity(i);
-//                                }
+                                if(user.getRole().equals("PICKER")) {
+                                    Intent i = new Intent(MainActivity.this, PickerDashboard.class);
+                                    finishAffinity();
+                                    startActivity(i);
+                                } else if(user.getRole().equals("SUPERVISOR")){
+                                    Intent i = new Intent(MainActivity.this, SupervisorDashboard.class);
+                                    finishAffinity();
+                                    startActivity(i);
+                                } else if(user.getRole().equals("ADMIN")){
+                                    Intent i = new Intent(MainActivity.this, AdminDashboard.class);
+                                    finishAffinity();
+                                    startActivity(i);
+                                }
 
                                 Toast.makeText(MainActivity.this, "Login successful!", Toast.LENGTH_SHORT).show();
                             } else {

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/txtProduct"
+        android:text="Product Name"
+        android:textSize="20sp"
+        android:textStyle="bold"/>
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/txtLocation"
+        android:text="Zone: A1 | Section: S2"
+        android:layout_marginTop="5dp"/>
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/txtQty"
+        android:text="Required: 20"
+        android:textSize="18sp"
+        android:layout_marginTop="10dp"/>
+    <EditText
+        android:id="@+id/txtPickedQty"
+        android:hint="Enter Picked Quantity"
+        android:inputType="number"
+        android:layout_marginTop="15dp"
+        android:layout_height="55dp"
+        android:layout_width="match_parent"/>
+    <Button
+        android:layout_width="match_parent"
+        android:id="@+id/btnConfirm"
+        android:text="CONFIRM PICK"
+        android:layout_marginTop="20dp"
+        android:layout_height="60dp"
+        android:textSize="18sp"/>
+</LinearLayout>
