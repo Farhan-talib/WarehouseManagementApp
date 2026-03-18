@@ -70,7 +70,6 @@ public class UploadPlacement extends AppCompatActivity {
         intent.setType("*/*");
         startActivityForResult(intent, PICK_FILE_REQUEST);
     }
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -82,7 +81,6 @@ public class UploadPlacement extends AppCompatActivity {
             readExcelFile();
         }
     }
-    // 📊 Read Excel
     private void readExcelFile() {
         placementList.clear();
 
@@ -139,7 +137,6 @@ public class UploadPlacement extends AppCompatActivity {
 
         listPreview.setAdapter(adapter);
     }
-
     private void uploadData() {
         try {
             if (placementList.isEmpty()) {
