@@ -3,6 +3,7 @@ package in.co.sagarfood.warehousemanagement;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
@@ -19,6 +20,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.JsonRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.gson.Gson;
@@ -28,6 +31,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -136,56 +141,58 @@ public class UploadPlacement extends AppCompatActivity {
     }
 
     private void uploadData() {
+        try {
+            if (placementList.isEmpty()) {
+                Toast.makeText(this, "No data to upload", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-        if (placementList.isEmpty()) {
-            Toast.makeText(this, "No data to upload", Toast.LENGTH_SHORT).show();
-            return;
+            Gson gson = new Gson();
+            String json = gson.toJson(placementList);
+            //System.out.println(json);
+            JSONObject reqObj = new JSONObject();
+            reqObj.put("data", json);
+            String url = APIHelper.UPLOAD_PLACEMENT;
+
+            JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(
+                    Request.Method.POST,
+                    url,
+                    reqObj,
+                    response -> {
+                        try {
+                            JSONObject jsonResponse = response.getJSONObject("d");
+                            boolean success = jsonResponse.getBoolean("success");
+                            if(success) {
+                                Toast.makeText(UploadPlacement.this, "Placement of "+jsonResponse.getInt("count")+" items saved successfully", Toast.LENGTH_SHORT).show();
+                            } else{
+                                Toast.makeText(UploadPlacement.this, "Placement upload failed", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                        catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+                    },
+                    error -> {
+                        Log.e("Login", "Volley error: " + error.toString());
+                        Toast.makeText(UploadPlacement.this, "Placement Upload Failed failed!", Toast.LENGTH_SHORT).show();
+                        //pd.dismiss();
+                    }
+            ){
+                @Override
+                public String getBodyContentType() {
+                    return "application/json; charset=utf-8";
+                }
+            };
+            Volley.newRequestQueue(this).add(jsonObjectRequest);
         }
-
-        Gson gson = new Gson();
-        String json = gson.toJson(placementList);
-
-        String url = "https://yourapi.com/SavePlacement";
-
-        RequestQueue queue = Volley.newRequestQueue(this);
-
-        StringRequest request = new StringRequest(
-                Request.Method.POST,
-                url,
-                response -> {
-                    Toast.makeText(UploadPlacement.this,
-                            "Upload success",
-                            Toast.LENGTH_SHORT).show();
-                },
-                error -> {
-                    Toast.makeText(UploadPlacement.this,
-                            "Upload failed: " + error.getMessage(),
-                            Toast.LENGTH_LONG).show();
-                }
-        ) {
-            @Override
-            public byte[] getBody() {
-                try {
-                    return json.getBytes("utf-8");
-                } catch (Exception e) {
-                    return null;
-                }
-            }
-
-            @Override
-            public String getBodyContentType() {
-                return "application/json; charset=utf-8";
-            }
-        };
-
-        // 🔥 Important: Timeout + Retry Policy
-        request.setRetryPolicy(new DefaultRetryPolicy(
-                30000, // 30 sec
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
-        ));
-
-        queue.add(request);
+        catch (JSONException ex) {
+            Log.e("Upload Placement", "Volley error: " + ex.toString());
+            Toast.makeText(this, "Something Went Wrong", Toast.LENGTH_SHORT).show();
+        }
+        catch (Exception ex){
+            Log.e("Upload Placement", "Volley error: " + ex.toString());
+            Toast.makeText(this, "Something Went Wrong", Toast.LENGTH_SHORT).show();
+        }
     }
 
     // 🔧 Cell Reader

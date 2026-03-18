@@ -2,8 +2,8 @@ package in.co.sagarfood.warehousemanagement;
 
 public class APIHelper {
     // Note: Use 10.0.2.2 to access localhost from the Android Emulator
-    public static String LOGIN_URL="http://management.sagarfood.co.in/API/SuperApp.asmx/ValidateLogin";
-    public static String UPLOAD_PLACEMENT="http://management.sagarfood.co.in/API/SuperApp.asmx/UploadPlacement";
+    public static String LOGIN_URL="https://management.sagarfood.co.in/API/SuperApp.asmx/ValidateLogin";
+    public static String UPLOAD_PLACEMENT="https://management.sagarfood.co.in/API/SuperApp.asmx/UploadPlacement";
     public static String ADD_NEW_VEHICLE="https://attendance.sagarfood.co.in/api/petrolApp.asmx/AddNewVehicle";
     public static String UPDATE_VEHICLE_STATUS="https://attendance.sagarfood.co.in/api/petrolApp.asmx/ChangeVehicleStatus";
     public static String UPDATE_VEHICLE_DETAILS="https://attendance.sagarfood.co.in/api/petrolApp.asmx/ChangeVehicleDetails";

@@ -103,7 +103,7 @@ public class MainActivity extends AppCompatActivity {
                                 user.setValid(valid);
                                 user.setUserid(jsonResponse.getInt("userid"));
                                 user.setUsername(jsonResponse.getString("username"));
-                                user.setPassword(jsonResponse.getString("password"));
+                                user.setPassword(password);//jsonResponse.getString("password"));
                                 user.setLoginId(jsonResponse.getString("loginid"));
                                 user.setRole(jsonResponse.getString("role"));
                                 user.setIsActive(jsonResponse.getString("isActive"));
