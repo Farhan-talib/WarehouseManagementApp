@@ -6,7 +6,7 @@ public class Product {
     public int ManufacturerId;
     public boolean isActive;
     public String ZoneId;
-    public String SectionId;
+    public int SectionId;
     public String ZoneName;
     public String SectionName;
 }

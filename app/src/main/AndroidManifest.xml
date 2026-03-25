@@ -16,6 +16,9 @@
         android:theme="@style/Theme.WarehouseManagement"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".CompletePick"
+            android:exported="false" />
+        <activity
             android:name=".UploadBillSummary"
             android:exported="false" />
         <activity

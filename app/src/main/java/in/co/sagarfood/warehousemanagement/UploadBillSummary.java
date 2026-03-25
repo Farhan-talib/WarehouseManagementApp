@@ -2,24 +2,24 @@ package in.co.sagarfood.warehousemanagement;
 
 import android.app.ProgressDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -59,11 +59,13 @@ public class UploadBillSummary extends AppCompatActivity {
     private static final int PICK_FILE_REQUEST = 1;
     Uri fileUri;
     OrderItemAdapter adapter;
+    private SharedPreferences sharedPreferences;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_upload_bill_summary);
         try {
+            sharedPreferences = getSharedPreferences("LoginPrefs", MODE_PRIVATE);
             spManufacturer = findViewById(R.id.spManufacturer);
             spProduct = findViewById(R.id.spProduct);
             txtQty = findViewById(R.id.txtQty);
@@ -76,7 +78,7 @@ public class UploadBillSummary extends AppCompatActivity {
             // 1️⃣ Layout Manager (MANDATORY)
             recyclerItems.setLayoutManager(new LinearLayoutManager(this));
             itemList = new ArrayList<>();
-            adapter = new OrderItemAdapter(itemList);
+            adapter = new OrderItemAdapter();
             recyclerItems.setAdapter(adapter);
 
             spManufacturer.setOnItemClickListener((parent, view, position, id) -> {
@@ -179,7 +181,21 @@ public class UploadBillSummary extends AppCompatActivity {
                     item.productName = spProduct.getText().toString();
                     item.quantity = Integer.parseInt(qtyStr);
 
-                    int manId=0,proId=0;
+
+                    for(OrderItem ii:itemList){
+                        if(ii.manufacturerName.equals(item.manufacturerName) && ii.productName.equals(item.productName)) {
+                            ii.quantity+=item.quantity;
+                            itemList.remove(ii);
+                            itemList.add(ii);
+                            adapter.notifyDataSetChanged();
+                            spManufacturer.setText("");
+                            spProduct.setText("");
+                            txtQty.setText("");
+                            return;
+                        }
+                    }
+
+                    int manId=0,proId=0, secId = 0;
                     for(Manufacturer m:manufacturerList){
                         if(m.manufacturerName.equalsIgnoreCase(item.manufacturerName)){
                             manId=m.manufacturerId;
@@ -189,11 +205,28 @@ public class UploadBillSummary extends AppCompatActivity {
                     for(Product p:productList){
                         if(p.ProductName.equalsIgnoreCase(item.productName) && ((manId!=0 && p.ManufacturerId==manId) || manId==0)){
                             proId = p.ProductId;
+                            secId = p.SectionId;
                             break;
                         }
                     }
+
+                    System.out.println(""+manId+" - "+proId+" - "+secId+"");
+
+                    if(manId==0) {
+                        Toast.makeText(UploadBillSummary.this, "Cannot add "+ item.manufacturerName + " to list, Unknown Manufacturer", Toast.LENGTH_LONG).show();
+                    }
+
+                    else if(proId == 0) {
+                        Toast.makeText(UploadBillSummary.this, "Cannot add " + item.productName + " to list, Item not added in app", Toast.LENGTH_LONG).show();
+                    }
+
+                    else if(secId == 0) {
+                        Toast.makeText(UploadBillSummary.this, "Cannot add " + item.productName + " to list, Item Section Not Defined", Toast.LENGTH_LONG).show();
+                    }
+
                     item.manufacturerId = manId;
                     item.productId = proId;
+                    item.sectionId = secId;
 
                     itemList.add(item);
                     adapter.notifyDataSetChanged();
@@ -214,6 +247,13 @@ public class UploadBillSummary extends AppCompatActivity {
                     startActivityForResult(intent, PICK_FILE_REQUEST);
                 }
             });
+
+            btnSend.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    UploadData(v);
+                }
+           });
 
             doInitialization();
         }
@@ -241,14 +281,34 @@ public class UploadBillSummary extends AppCompatActivity {
 
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
-                if (row == null) continue;
+                if (row == null && i==1)
+                    continue;
+                else if(row==null && i>1)
+                    break;
+                else if(getCellValue(row.getCell(0)).isEmpty() && getCellValue(row.getCell(1)).isEmpty() && getCellValue(row.getCell(2)).isEmpty())
+                    break;
 
                 OrderItem item = new OrderItem();
 
-                item.manufacturerName = getCellValue(row.getCell(0));
-                item.productName = getCellValue(row.getCell(1));
+                item.manufacturerName = getCellValue(row.getCell(0)).toString().trim();
+                item.productName = getCellValue(row.getCell(1)).toString().trim();
                 item.quantity = parseIntSafe(getCellValue(row.getCell(2)));
-                int manId=0,proId=0;
+
+                boolean added=false;
+                for(OrderItem ii:itemList){
+                    if(ii.manufacturerName.equals(item.manufacturerName) && ii.productName.equals(item.productName)) {
+                        ii.quantity+=item.quantity;
+                        itemList.remove(ii);
+                        itemList.add(ii);
+                        added = true;
+                        break;
+                    }
+                }
+
+                if(added)
+                    continue;
+
+                int manId=0,proId=0, secId = 0;
 
                 for(Manufacturer m:manufacturerList){
                     if(m.manufacturerName.equals(item.manufacturerName)){
@@ -257,10 +317,30 @@ public class UploadBillSummary extends AppCompatActivity {
                     }
                 }
                 for(Product p:productList){
-                    if(p.ProductName==item.productName && ((manId!=0 && p.ManufacturerId==manId) || manId==0)){
+                    if(p.ProductName.equals(item.productName) && (manId!=0 && p.ManufacturerId==manId)){
                         proId = p.ProductId;
+                        secId = p.SectionId;
+                        break;
                     }
                 }
+
+                if(manId==0) {
+                    Toast.makeText(UploadBillSummary.this, "Cannot add "+ item.manufacturerName + " to list, Unknown Manufacturer", Toast.LENGTH_LONG).show();
+                }
+
+                else if(proId == 0) {
+                    Toast.makeText(UploadBillSummary.this, "Cannot add " + item.productName + " to list, Item not added in app", Toast.LENGTH_LONG).show();
+                }
+
+                else if(secId == 0) {
+                    Toast.makeText(UploadBillSummary.this, "Cannot add " + item.productName + " to list, Item Section Not Defined", Toast.LENGTH_LONG).show();
+                }
+
+                item.manufacturerId = manId;
+                item.productId = proId;
+                item.sectionId = secId;
+
+
                 item.manufacturerId = manId;
                 item.productId = proId;
 
@@ -345,7 +425,7 @@ public class UploadBillSummary extends AppCompatActivity {
                                 p.ProductName = obj.getString("ProductName");
                                 p.ManufacturerId = obj.getInt("ManufacturerId");
                                 p.ZoneId = obj.getString("ZoneId");
-                                p.SectionId = obj.getString("SectionId");
+                                p.SectionId = obj.getInt("SectionId");
                                 p.ZoneName = obj.getString("ZoneName");
                                 p.SectionName = obj.getString("SectionName");
                                 productList.add(p);
@@ -424,7 +504,152 @@ public class UploadBillSummary extends AppCompatActivity {
         }
     }
 
-    public void UploadData(){
+    public void UploadData(View v){
+        ProgressDialog pd=new ProgressDialog(this);
+        pd.setTitle("Please Wait");
+        pd.setCancelable(false);
+        pd.show();
+        try{
 
+            int gateId = 0, pickerId = 0;
+            String GateName = spGate.getSelectedItem().toString();
+            for(Gates g:gateList){
+                if(g.GateName.equals(GateName)){
+                    gateId=g.GateId;
+                    break;
+                }
+            }
+            String PickerName = spPicker.getSelectedItem().toString();
+            for(GateUser gu:gateUserList){
+                if(gu.UserName.equals(PickerName)){
+                    pickerId=gu.UserID;
+                    break;
+                }
+            }
+
+            JSONObject mainObj = new JSONObject();
+            mainObj.put("GateID", gateId);
+            mainObj.put("assignedUserId",pickerId);
+            mainObj.put("CreatedBy", sharedPreferences.getInt("userid",0));
+
+            JSONArray itemsArray = new JSONArray();
+            for(OrderItem item:itemList){
+                JSONObject obj = new JSONObject();
+                obj.put("ProductId", item.productId);
+                obj.put("quantity", item.quantity);
+                obj.put("sectionId", item.sectionId);
+
+                itemsArray.put(obj);
+            }
+            mainObj.put("items", itemsArray);
+
+            JSONObject wrapper = new JSONObject();
+            wrapper.put("data",mainObj.toString());
+
+            System.out.println(wrapper);
+
+            JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(
+                    Request.Method.POST,
+                    APIHelper.UPLOAD_PICKUP_ORDER,
+                    wrapper,
+                    response -> {
+                        pd.dismiss();
+                        try {
+                            JSONObject jsonResponse = response.getJSONObject("d");
+                            if(jsonResponse.getBoolean("success")) {
+                                Toast.makeText(UploadBillSummary.this, jsonResponse.getString("message"), Toast.LENGTH_SHORT).show();
+                                finish();
+                            }
+                            else{
+                                Toast.makeText(this, "Something Went Wrong . . .", Toast.LENGTH_SHORT).show();
+
+                                Log.e("Upload Bill Summary", "Volley error: " + response.toString() + " | "+jsonResponse.getString("message"));
+                            }
+                        }
+                        catch (Exception ex){
+                            ex.printStackTrace();
+                            Toast.makeText(UploadBillSummary.this, "Response parsing failed!", Toast.LENGTH_SHORT).show();
+
+                        }
+                    },
+                    error -> {
+                        Log.e("Upload Bill Summary", "Volley error: " + error.toString());
+                        Toast.makeText(UploadBillSummary.this, "Send Pick Failed!", Toast.LENGTH_SHORT).show();
+                        pd.dismiss();
+                    })
+                    {
+                        @Override
+                        public String getBodyContentType() {
+                            return "application/json; charset=utf-8";
+                        }
+                    };
+            Volley.newRequestQueue(this).add(jsonObjectRequest);
+        }
+        catch (Exception ex){
+            ex.printStackTrace();
+            Toast.makeText(this, "Error parsing response!", Toast.LENGTH_SHORT).show();
+            pd.dismiss();
+        }
     }
+
+
+
+    public class OrderItemAdapter extends RecyclerView.Adapter<OrderItemAdapter.ViewHolder> {
+
+        //List<OrderItem> list;
+
+        public OrderItemAdapter() {
+            /*this.list = list;*/
+        }
+
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.helper_item_order, parent, false);
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder holder, int position) {
+            OrderItem item = itemList.get(position);
+            holder.tvSno.setText(String.valueOf(position + 1));
+            holder.tvPro.setText(item.productName);
+            holder.tvManu.setText(item.manufacturerName);
+            holder.tvQuan.setText(item.quantity+"");
+            holder.tvRemove.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+//                    itemList.remove(position);
+//                    notifyDataSetChanged();
+                    int pos = holder.getAdapterPosition();
+
+                    if (pos != RecyclerView.NO_POSITION) {
+                        itemList.remove(pos);
+                        notifyItemRemoved(pos);
+                    }
+                }
+            });
+        }
+
+        @Override
+        public int getItemCount() {
+            return itemList.size();
+        }
+
+        class ViewHolder extends RecyclerView.ViewHolder {
+            TextView tvSno,tvManu, tvPro, tvQuan, tvRemove;
+
+            public ViewHolder(View itemView) {
+                super(itemView);
+                tvSno = itemView.findViewById(R.id.txtSno);
+                tvManu = itemView.findViewById(R.id.txtManufacturer);
+                tvPro = itemView.findViewById(R.id.txtItem);
+                tvQuan= itemView.findViewById(R.id.txtQuan);
+                tvRemove = itemView.findViewById(R.id.txtRemove);
+            }
+        }
+    }
+
+
+
 }

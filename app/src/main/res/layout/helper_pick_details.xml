@@ -16,21 +16,24 @@
         android:layout_height="wrap_content"
         android:id="@+id/txtLocation"
         android:text="Zone: A1 | Section: S2"
-        android:layout_marginTop="5dp"/>
+        android:layout_marginTop="5dp"
+        android:textSize="18sp"
+        android:textStyle="bold"/>
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/txtQty"
         android:text="Required: 20"
         android:textSize="18sp"
+        android:textStyle="bold"
         android:layout_marginTop="10dp"/>
-    <EditText
-        android:id="@+id/txtPickedQty"
-        android:hint="Enter Picked Quantity"
-        android:inputType="number"
-        android:layout_marginTop="15dp"
-        android:layout_height="55dp"
-        android:layout_width="match_parent"/>
+<!--    <EditText-->
+<!--        android:id="@+id/txtPickedQty"-->
+<!--        android:hint="Enter Picked Quantity"-->
+<!--        android:inputType="number"-->
+<!--        android:layout_marginTop="15dp"-->
+<!--        android:layout_height="55dp"-->
+<!--        android:layout_width="match_parent"/>-->
     <Button
         android:layout_width="match_parent"
         android:id="@+id/btnConfirm"
